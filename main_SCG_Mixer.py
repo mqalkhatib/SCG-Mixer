@@ -74,8 +74,8 @@ for i in range(10):
     print("Iteration number: ",i)
     ##################################################################################
 
-    checkpoint2 = ModelCheckpoint(
-        f"Model_Weights/{DATASET}/SCG_Mixer_{i}.weights.h5",
+    checkpoint = ModelCheckpoint(
+        f"Model_Weights_{DATASET}_SCG_Mixer_{i}.weights.h5",
         monitor='val_loss',
         save_best_only=True,
         save_weights_only=True,
@@ -94,14 +94,14 @@ for i in range(10):
 
     
     history = model.fit(x_train, y_train,
-                        epochs = 5,
+                        epochs = 100,
                         batch_size = 32,
                         validation_data = (x_val, y_val),
-                        callbacks=[checkpoint2, lr_callback],
+                        callbacks=[checkpoint, lr_callback],
                         )
     
     
-    model.load_weights(f"Model_Weights/{DATASET}/SCG_Mixer_{i}.weights.h5")    
+    model.load_weights(f"Model_Weights_{DATASET}_SCG_Mixer_{i}.weights.h5")    
     
     tic = time.perf_counter()
     Y_pred = predict_by_batching(model, input_tensor_idx = test_indexes, 
@@ -140,13 +140,13 @@ EA_std = np.std(Ea, axis = 0)
 EA_std = [round(item, 2) for item in EA_std]
 
 
-filename = f"txt_results/{DATASET}/SCG_Mixer_results.txt"
+filename = f"txt_results_{DATASET}_SCG_Mixer_results.txt"
 save_results_txt(Aa, Oa, K, Ea, class_name, filename, Test_Time)
 
 
 # Create the class map for the model that is close to the mean OA
 i = np.argmin(np.abs(Oa -  np.mean(Oa)))
-model.load_weights(f"Model_Weights/{DATASET}/SCG_Mixer_{i}.weights.h5")
+model.load_weights(f"Model_Weights_{DATASET}_SCG_Mixer_{i}.weights.h5")
 
 Predicted_Class_Map = get_class_map(model, data, gt, window_size)
 
@@ -155,11 +155,8 @@ gt_binary[gt_binary>0]=1
 img_display(classes=Predicted_Class_Map*gt_binary,title='Predicted Class Map',class_name=class_name, Location = "upper left")
 
 
-
-
-Folder = 'Matlab_Outputs/'
 Name = "SCG_Mixer"
-sio.savemat(Folder + DATASET+'/'+ Name+'.mat', {Name: Predicted_Class_Map})
+sio.savemat(DATASET+'_'+ Name+'.mat', {Name: Predicted_Class_Map})
 
 
 
